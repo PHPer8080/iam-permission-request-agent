@@ -59,7 +59,6 @@ The main file structure of the project is as follows:
 ├── frontend/                   # [Frontend] Chat UI (Chainlit on Cloud Run)
 │   ├── app.py                  # Chainlit application main body
 │   ├── Dockerfile              # Container definition
-│   └── deploy.sh               # (Old) Individual deployment script
 │
 ├── webhook/                    # [Utility] Webhook for Slack notification (Cloud Functions)
 │   ├── main.py                 # Webhook processing logic
@@ -126,9 +125,6 @@ You can deploy the entire system at once using `deploy.sh` in the repository roo
 ### Execute Deployment
 
 ```bash
-# Grant execution permission
-chmod +x deploy.sh
-
 # Execute deployment
 ./deploy.sh <PROJECT_ID> <SERVICE_ACCOUNT_EMAIL>
 ```
@@ -172,7 +168,7 @@ After deployment is complete, access the displayed Chat UI URL (Cloud Run Servic
 ```text
 email: test@sample.com
 GCP ProjectID: {Deployed Project ID}
-reasn: I want to view sales materials on GCS
+reason: I want to view sales materials on GCS
 ```
 
 ## 💻 Local Environment Setup Steps
@@ -182,9 +178,8 @@ reasn: I want to view sales materials on GCS
 *   Python 3.12 or higher
 *   [uv](https://github.com/astral-sh/uv) (Package manager)
 *   Google Cloud SDK (`gcloud` command)
-*   Docker (For Chat UI build confirmation)
 
-### 1. Common Settings
+### 1. Common Settings (Authentication)
 
 Authenticate to GCP.
 
@@ -192,18 +187,9 @@ Authenticate to GCP.
 gcloud auth application-default login
 ```
 
-### 2. Local Execution of IAM Agent Service (Backend)
+### 2. Configuration (Environment Variables)
 
-Start Agent Engine locally and check operation with Visual Builder.
-
-```bash
-cd backend
-uv sync
-```
-
-**Environment Variable Settings:**
-
-Create a `.env` file or set with the export command.
+Create a `.env` file in the `backend` directory.
 
 | Variable Name | Required | Default Value | Description |
 | :--- | :--: | :--- | :--- |
@@ -215,48 +201,33 @@ Create a `.env` file or set with the export command.
 | `BQ_LOG_TABLE` | - | `iam_agent_sessions` | Table for agent logs |
 | `STAGING_BUCKET` | - | `gs://{PROJECT_ID}-adk-staging` | Bucket for temporary files |
 
-```bash
-export GOOGLE_CLOUD_PROJECT="your-project-id"
-export SLACK_WEBHOOK_URL="https://hooks.slack.com/services/..."
-```
-
-**Start Agent:**
-
-```bash
-cd backend
-uv run adk web --reload_agents
-```
-
-## 🧪 Local Evaluation Steps (Agent Evaluator)
-
-You can run evaluations locally using `google-adk[eval]`.
-
-### 1. Setup
-
-```bash
-cd backend
-uv sync --extra eval
-```
-
-### 2. Environment Variable Configuration
-
-Create a `.env` file in the `backend` directory:
+**Example `.env` content:**
 
 ```bash
 GOOGLE_CLOUD_PROJECT="your-project-id"
-GOOGLE_CLOUD_LOCATION="us-central1"
-BQ_TABLE="application_history"
-BQ_LOG_DATASET="agent_logs"
-BQ_LOG_TABLE="iam_agent_sessions"
 SLACK_WEBHOOK_URL="https://hooks.slack.com/services/..."
-STAGING_BUCKET="gs://your-staging-bucket"
+# Optional overrides
+# STAGING_BUCKET="gs://your-staging-bucket"
 ```
 
-### 3. Run Evaluation
+### 3. Run Agent Locally (Visual Builder)
+
+Start Agent Engine locally and check operation with Visual Builder.
+
+```bash
+cd backend
+uv sync
+uv run adk web --reload_agents
+```
+
+### 4. Run Evaluation (Agent Evaluator)
 
 Run the evaluation script to assess the agent's performance against the test dataset (`eval/iam.evalset.json`).
 
 ```bash
+cd backend
+uv sync --extra eval
+
 # Run evaluation using pytest
 uv run pytest eval/evaluation.py
 ```
