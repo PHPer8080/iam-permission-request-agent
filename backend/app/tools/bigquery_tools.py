@@ -18,9 +18,6 @@ import logging
 import uuid
 from typing import Optional
 
-from google.adk.agents import Agent
-from google.adk.agents.invocation_context import InvocationContext
-from google.adk.sessions import InMemorySessionService
 from google.adk.tools.bigquery.config import BigQueryToolConfig, WriteMode
 from google.adk.tools.bigquery.query_tool import execute_sql
 from google.adk.tools.tool_context import ToolContext
@@ -51,29 +48,7 @@ class BigQueryTools:
             write_mode=WriteMode.ALLOWED,
             max_query_result_rows=1000,  # Set limit for history search
         )
-        self.setup_context()
-        logger.info(
-            f"BigQueryTools Initialized: project_id={project_id}, dataset_id={self.dataset_id}, table_id={self.table_id}"
-        )
-
-    def setup_context(self):
-        """Setup Tool Execution Context"""
-        session_service = InMemorySessionService()
-        dummy_agent = Agent(
-            name="bigquery_tool_agent", model="gemini-2.5-pro", instruction=""
-        )
-        session = session_service.create_session_sync(
-            app_name="iam_agent_service",
-            user_id="system",
-            session_id="bigquery_tools_session",
-        )
-        invocation_context = InvocationContext(
-            session_service=session_service,
-            invocation_id="bigquery_tools_invocation",
-            agent=dummy_agent,
-            session=session,
-        )
-        self.tool_context = ToolContext(invocation_context=invocation_context)
+        logger.info(f"BigQueryTools Initialized: project_id={project_id}, dataset_id={self.dataset_id}, table_id={self.table_id}")
 
     def escape_sql_string(self, value: str) -> str:
         """Safely escape SQL string literals
@@ -85,19 +60,15 @@ class BigQueryTools:
             str: Escaped string
         """
         # BigQuery string literal escape: handle single quotes, backslashes, newlines
-        escaped = (
-            value.replace("\\", "\\\\")
-            .replace("'", "''")
-            .replace("\n", " ")
-            .replace("\r", " ")
-        )
+        escaped = value.replace("\\", "\\\\").replace("'", "''").replace("\n", " ").replace("\r", " ")
         return escaped
 
-    def execute_sql(self, query: str) -> dict:
+    def execute_sql(self, query: str, tool_context: Optional[ToolContext] = None) -> dict:
         """Execute SQL Query
 
         Args:
             query: SQL query string
+            tool_context: Tool Execution Context
 
         Returns:
             dict: Query result
@@ -107,7 +78,7 @@ class BigQueryTools:
             query=query,
             credentials=self.credentials,
             settings=self.tool_config,
-            tool_context=self.tool_context,
+            tool_context=tool_context,
             dry_run=False,
         )
 
@@ -129,9 +100,7 @@ class BigQueryTools:
         Returns:
             str: Search results in text format
         """
-        logger.info(
-            f"IAM application history search started: project_id={project_id}, user_email={user_email}, role={role}, days_back={days_back}"
-        )
+        logger.info(f"IAM application history search started: project_id={project_id}, user_email={user_email}, role={role}, days_back={days_back}")
 
         try:
             # Construct SQL Query
@@ -149,27 +118,25 @@ class BigQueryTools:
             where_clause = " AND ".join(conditions) if conditions else "1=1"
             days_back_value = int(days_back) if days_back else 30
 
-            query = f"""
-            SELECT
-              application_id,
-              project_id,
-              user_email,
-              role,
-              status,
-              reason,
-              requested_at,
-              approved_at,
-              approved_by,
-              created_at,
-              updated_at
-            FROM
-              `{self.project_id}.{self.dataset_id}.{self.table_id}`
-            WHERE
-              {where_clause}
-              AND created_at >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL {days_back_value} DAY)
-            ORDER BY created_at DESC
-            LIMIT 100
-            """
+            query = (
+                "SELECT "
+                "  application_id, "
+                "  project_id, "
+                "  user_email, "
+                "  role, "
+                "  status, "
+                "  reason, "
+                "  requested_at, "
+                "  approved_at, "
+                "  approved_by, "
+                "  created_at, "
+                "  updated_at "
+                f"FROM `{self.project_id}.{self.dataset_id}.{self.table_id}` "
+                f"WHERE {where_clause} "
+                f"AND created_at >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL {days_back_value} DAY) "
+                "ORDER BY created_at DESC "
+                "LIMIT 100"
+            )
 
             result = self.execute_sql(query)
 
@@ -186,9 +153,7 @@ class BigQueryTools:
 
             result_lines = [f"Past Application History: {len(rows)} records"]
             for row in rows:
-                result_lines.append(
-                    f"\nApplication ID: {row.get('application_id', 'N/A')}"
-                )
+                result_lines.append(f"\nApplication ID: {row.get('application_id', 'N/A')}")
                 result_lines.append(f"  Project: {row.get('project_id', 'N/A')}")
                 result_lines.append(f"  Applicant: {row.get('user_email', 'N/A')}")
                 result_lines.append(f"  Role: {row.get('role', 'N/A')}")
@@ -199,9 +164,7 @@ class BigQueryTools:
                     result_lines.append(f"  Applied At: {row['requested_at']}")
 
             result = "\n".join(result_lines)
-            logger.info(
-                f"IAM application history search completed: {len(rows)} records found"
-            )
+            logger.info(f"IAM application history search completed: {len(rows)} records found")
             return result
 
         except Exception as e:
@@ -234,9 +197,7 @@ class BigQueryTools:
             application_id = str(uuid.uuid4())
             logger.info(f"Application ID automatically generated: {application_id}")
 
-        logger.info(
-            f"IAM application record save started: application_id={application_id}, project_id={project_id}, user_email={user_email}, role={role}, status={status}"
-        )
+        logger.info(f"IAM application record save started: application_id={application_id}, project_id={project_id}, user_email={user_email}, role={role}, status={status}")
 
         try:
             # Construct SQL Query
