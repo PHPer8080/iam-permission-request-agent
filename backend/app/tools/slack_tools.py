@@ -28,7 +28,9 @@ class SlackTools:
         self.webhook_url = self.get_webhook_url()
         logger.info(f"SlackTools Initialized: webhook_url={self.webhook_url}")
 
-    def get_cloud_function_url(self, project_id: str, function_name: str) -> Optional[str]:
+    def get_cloud_function_url(
+        self, project_id: str, function_name: str
+    ) -> Optional[str]:
         """Get Cloud Functions Gen2 URL"""
         try:
             client = functions_v2.FunctionServiceClient()
@@ -37,7 +39,9 @@ class SlackTools:
             function_obj = client.get_function(name=function_path)
             if function_obj.service_config and function_obj.service_config.uri:
                 url = function_obj.service_config.uri
-                logger.info(f"Successfully retrieved URL from Cloud Functions API: {url}")
+                logger.info(
+                    f"Successfully retrieved URL from Cloud Functions API: {url}"
+                )
                 return url
             else:
                 logger.warning("Cloud Function service_config.uri is empty")
@@ -65,28 +69,42 @@ class SlackTools:
         env_url = os.getenv("SLACK_WEBHOOK_URL")
         if env_url and ".cloudfunctions.net" not in env_url:
             # If valid URL format, use as is (No API call required)
-            logger.info(f"Retrieved slack-webhook URL from environment variable: {env_url}")
+            logger.info(
+                f"Retrieved slack-webhook URL from environment variable: {env_url}"
+            )
             return env_url
 
         # 2. If old URL format, warn and re-retrieve
         if env_url and ".cloudfunctions.net" in env_url:
-            logger.warning(f"Environment variable URL is in old format: {env_url}. Re-retrieving from Cloud Functions API...")
+            logger.warning(
+                f"Environment variable URL is in old format: {env_url}. Re-retrieving from Cloud Functions API..."
+            )
 
         # 3. Try to retrieve from Cloud Functions API (Fallback)
-        logger.info("SLACK_WEBHOOK_URL environment variable is not set or in old format. Attempting to retrieve from Cloud Functions API...")
+        logger.info(
+            "SLACK_WEBHOOK_URL environment variable is not set or in old format. Attempting to retrieve from Cloud Functions API..."
+        )
 
         webhook_url = None
         if self.project_id:
             webhook_url = self.get_cloud_function_url(self.project_id, "slack-webhook")
             if not webhook_url:
-                logger.error(f"Failed to retrieve URL from Cloud Functions API. project_id={self.project_id}, region={self.region}, function_name=slack-webhook")
+                logger.error(
+                    f"Failed to retrieve URL from Cloud Functions API. project_id={self.project_id}, region={self.region}, function_name=slack-webhook"
+                )
         else:
-            logger.error("Failed to retrieve Project ID. Please check both metadata server and GOOGLE_CLOUD_PROJECT environment variable.")
+            logger.error(
+                "Failed to retrieve Project ID. Please check both metadata server and GOOGLE_CLOUD_PROJECT environment variable."
+            )
 
         # 4. Error if still not retrieved
         if not webhook_url:
             env_url_raw = os.getenv("SLACK_WEBHOOK_URL")
-            env_url_display = env_url_raw if env_url_raw and ".cloudfunctions.net" not in env_url_raw else "Not set or old format"
+            env_url_display = (
+                env_url_raw
+                if env_url_raw and ".cloudfunctions.net" not in env_url_raw
+                else "Not set or old format"
+            )
             error_msg = (
                 "SLACK_WEBHOOK_URL environment variable is not set, and auto-retrieval failed.\n"
                 f"Environment variable SLACK_WEBHOOK_URL: {env_url_display}\n"
@@ -97,10 +115,14 @@ class SlackTools:
             logger.error(error_msg)
             raise ValueError(error_msg)
 
-        logger.info(f"Retrieved slack-webhook URL (via Cloud Functions API): {webhook_url}")
+        logger.info(
+            f"Retrieved slack-webhook URL (via Cloud Functions API): {webhook_url}"
+        )
         return webhook_url
 
-    def send_slack_notification(self, channel: str, message: str, approval_id: Optional[str] = None) -> str:
+    def send_slack_notification(
+        self, channel: str, message: str, approval_id: Optional[str] = None
+    ) -> str:
         """Send Slack Notification (via slack-webhook)
 
         Args:
@@ -159,9 +181,14 @@ class SlackTools:
                 "channel": channel,
             }
 
-            logger.info(f"Slack notification sent: channel={channel}, approval_id={approval_id}")
+            logger.info(
+                f"Slack notification sent: channel={channel}, approval_id={approval_id}"
+            )
             return json.dumps(result, ensure_ascii=False)
 
         except Exception as e:
             logger.error(f"Failed to send Slack notification: {e}", exc_info=True)
-            return json.dumps({"status": "error", "error": f"Failed to send Slack notification: {e}"}, ensure_ascii=False)
+            return json.dumps(
+                {"status": "error", "error": f"Failed to send Slack notification: {e}"},
+                ensure_ascii=False,
+            )

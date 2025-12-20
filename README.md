@@ -36,40 +36,31 @@ The main file structure of the project is as follows:
 
 ```
 .
-├── deploy.sh                        # Integrated deployment script for the entire system
+├── deploy.sh                   # Integrated deployment script for the entire system
 │
-├── agent_logs/               # [Data] DDL for BigQuery
-│   └── application_history.sql      # Request history table definition
-│
-├── iam-agent-service/               # [Backend] IAM Agent Service (Vertex AI Agent Engine)
+├── backend/                    # [Backend] IAM Agent Service (Vertex AI Agent Engine)
 │   ├── app/
-│   │   ├── agent.py                 # Agent entry point
-│   │   ├── config.py                # Environment variables and constant settings
-│   │   ├── agents/                  # Definitions of each specialized agent
-│   │   │   ├── reception_agent.py   # In charge of reception and search
-│   │   │   ├── architect_agent.py   # In charge of permission design
-│   │   │   └── ops_agent.py         # In charge of application and notification
-│   │   ├── tools/                   # Tools used by agents
-│   │   │   ├── bigquery_tools.py    # BigQuery operations
-│   │   │   ├── iam_tools.py         # IAM information search
-│   │   │   └── slack_tools.py       # Slack notification
-│   │   └── guards/                  # Guardrail definitions
-│   │       └── iam_guardrail.py     # Model Armor integration
-│   ├── eval/                        # Evaluation dataset and scripts
-│   │   ├── evaluation.py            # Evaluation execution script
-│   │   └── iam.evalset.json         # Evaluation dataset
-│   ├── deploy.py                    # Agent Engine deployment script
-│   ├── pyproject.toml               # Python dependency definition
+│   │   ├── agent.py            # Agent entry point
+│   │   ├── config.py           # Environment variables and constant settings
+│   │   ├── agents/             # Definitions of each specialized agent
+│   │   ├── tools/              # Tools used by agents
+│   │   └── guards/             # Guardrail definitions
+│   ├── eval/                   # Evaluation dataset and scripts
+│   ├── deploy.py               # Agent Engine deployment script
+│   ├── pyproject.toml          # Python dependency definition
 │   └── uv.lock
 │
-├── iam-agent-chatui/                # [Frontend] Chat UI (Chainlit on Cloud Run)
-│   ├── app.py                       # Chainlit application main body
-│   ├── Dockerfile                   # Container definition
-│   └── deploy.sh                    # (Old) Individual deployment script *Currently use root deploy.sh
+├── frontend/                   # [Frontend] Chat UI (Chainlit on Cloud Run)
+│   ├── app.py                  # Chainlit application main body
+│   ├── Dockerfile              # Container definition
+│   └── deploy.sh               # (Old) Individual deployment script
 │
-└── slack-webhook/                   # [Utility] Webhook for Slack notification (Cloud Functions)
-    ├── main.py                      # Webhook processing logic
-    └── requirements.txt             # Dependency definition
+├── webhook/                    # [Utility] Webhook for Slack notification (Cloud Functions)
+│   ├── main.py                 # Webhook processing logic
+│   └── requirements.txt        # Dependency definition
+│
+└── scripts/                    # Setup scripts
+    └── setup_bigquery.sql      # Request history table definition
 ```
 
 ## 🚀 Deployment Steps
@@ -197,7 +188,7 @@ gcloud auth application-default login
 Start Agent Engine locally and check operation with Visual Builder.
 
 ```bash
-cd iam-agent-service
+cd backend
 uv sync
 ```
 
@@ -223,7 +214,7 @@ export SLACK_WEBHOOK_URL="https://hooks.slack.com/services/..."
 **Start Agent:**
 
 ```bash
-cd iam-agent-service
+cd backend
 uv run adk web --reload_agents
 ```
 
@@ -232,7 +223,7 @@ uv run adk web --reload_agents
 Connect from the local Chat UI to the deployed Agent Engine.
 
 ```bash
-cd iam-agent-chatui
+cd frontend
 uv sync
 ```
 

@@ -57,7 +57,7 @@ fi
 # =============================================================================
 echo "Starting deployment of Slack Webhook..."
 
-cd "${SCRIPT_DIR}/slack-webhook"
+cd "${SCRIPT_DIR}/webhook"
 
 echo "📤 Deploying Slack Webhook function..."
 gcloud functions deploy slack-webhook \
@@ -95,7 +95,7 @@ fi
 echo "📊 Creating BigQuery Table: ${BIGQUERY_TABLE}..."
 # Replace dataset name in SQL with environment variable if needed, but for now using file directly
 # Note: The SQL file assumes dataset name is 'agent_logs'
-bq query --use_legacy_sql=false --project_id="${PROJECT_ID}" < "${SCRIPT_DIR}/agent_logs/application_history.sql"
+bq query --use_legacy_sql=false --project_id="${PROJECT_ID}" < "${SCRIPT_DIR}/scripts/setup_bigquery.sql"
 
 echo "✅ BigQuery setup completed!"
 
@@ -104,7 +104,7 @@ echo "✅ BigQuery setup completed!"
 # =============================================================================
 
 # Move to iam-agent-service directory
-cd "${SCRIPT_DIR}/iam-agent-service"
+cd "${SCRIPT_DIR}/backend"
 
 # Get Slack Webhook URL
 echo "Retrieving Slack Webhook Cloud Function URL..."
@@ -172,7 +172,7 @@ fi
 echo "✅ Agent name retrieved: ${AGENT_NAME}"
 
 # Move to chat ui directory
-cd "${SCRIPT_DIR}/iam-agent-chatui"
+cd "${SCRIPT_DIR}/frontend"
 
 # Configure Docker authentication
 echo "Configuring Docker authentication..."
