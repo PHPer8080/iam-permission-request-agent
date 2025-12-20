@@ -85,6 +85,7 @@ You can deploy the entire system at once using `deploy.sh` in the repository roo
     *   BigQuery Job User (`roles/bigquery.jobUser`)
     *   Cloud Run Developer (`roles/run.developer`)
     *   Cloud Functions Developer (`roles/cloudfunctions.developer`)
+    *   Cloud Trace Agent (`roles/cloudtrace.agent`)
     *   Storage Admin (`roles/storage.admin`)
     *   Service Account User (`roles/iam.serviceAccountUser`)
     *   Service Usage Consumer (`roles/serviceusage.serviceUsageConsumer`)
