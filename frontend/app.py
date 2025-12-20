@@ -145,62 +145,14 @@ async def start():
 
     logger.info(f"Session started: user_id={user_id}, session_id={session_id}")
 
-    actions = [
-        cl.Action(
-            name="preset_iam_request",
-            payload={"prompt": "I want to request IAM permissions."},
-            label="🔐 IAM Request",
-        ),
-        cl.Action(
-            name="preset_bigquery_read",
-            payload={"prompt": f"I need BigQuery read permissions in the {project_id} project."},
-            label="📊 BigQuery Read",
-        ),
-        cl.Action(
-            name="preset_storage_access",
-            payload={"prompt": "I want to request access permissions for a Cloud Storage bucket."},
-            label="☁️ Storage Access",
-        ),
-    ]
-
     welcome_message = (
         "🔐 **IAM Permission Request Assistant**\n\n"
         "This is an AI agent that supports GCP IAM permission grant requests.\n\n"
-        "---\n\n"
-        "   • 🔐 **IAM Request** - Start a permission grant request\n"
-        "   • 📊 **BigQuery Read** - Request BigQuery read permissions\n"
-        "   • ☁️ **Storage Access** - Request Cloud Storage access permissions\n\n"
-        "---\n\n"
-        "💬 **Usage**: Select from the buttons below or type your message freely!\n\n"
-        '📝 **Example**: "I want to request IAM permissions", f"I need BigQuery read permissions in the {project_id} project"'
+        "💬 **Usage**: Type your message freely!\n"
+        '📝 **Example**: "I want to request IAM permissions", "I need BigQuery read permissions"'
     )
 
-    await cl.Message(content=welcome_message, actions=actions).send()
-
-
-@cl.action_callback("preset_iam_request")
-@cl.action_callback("preset_bigquery_read")
-@cl.action_callback("preset_storage_access")
-async def on_action(action: cl.Action):
-    """Processing when quick action button is clicked"""
-    session_id = cl.user_session.get("session_id", "default")
-    user_id = cl.user_session.get("user_id", "unknown")
-    prompt = action.payload.get("prompt", "")
-
-    logger.info(f"Action execution: {action.name}, user_id={user_id}")
-
-    await cl.Message(content=f"📝 Executing prompt: {prompt}").send()
-
-    processing_msg = cl.Message(content="🔍 Processing...")
-    await processing_msg.send()
-
-    try:
-        await send_message_to_agent(prompt, session_id, user_id)
-    except Exception as e:
-        logger.error(f"Action execution error: {e}")
-        await cl.Message(content=f"❌ An error occurred: {str(e)}").send()
-    finally:
-        await processing_msg.remove()
+    await cl.Message(content=welcome_message).send()
 
 
 @cl.on_message
