@@ -29,6 +29,7 @@ gcloud services enable \
   iam.googleapis.com \
   cloudresourcemanager.googleapis.com \
   iap.googleapis.com \
+  telemetry.googleapis.com \
   --project="${PROJECT_ID}"
 
 echo "✅ APIs enabled successfully!"

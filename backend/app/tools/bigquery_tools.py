@@ -38,12 +38,16 @@ class BigQueryTools:
             max_query_result_rows=1000,  # Set limit for history search
         )
         self.setup_context()
-        logger.info(f"BigQueryTools Initialized: project_id={project_id}, dataset_id={self.dataset_id}, table_id={self.table_id}")
+        logger.info(
+            f"BigQueryTools Initialized: project_id={project_id}, dataset_id={self.dataset_id}, table_id={self.table_id}"
+        )
 
     def setup_context(self):
         """Setup Tool Execution Context"""
         session_service = InMemorySessionService()
-        dummy_agent = Agent(name="bigquery_tool_agent", model="gemini-2.5-pro", instruction="")
+        dummy_agent = Agent(
+            name="bigquery_tool_agent", model="gemini-2.5-pro", instruction=""
+        )
         session = session_service.create_session_sync(
             app_name="iam_agent_service",
             user_id="system",
@@ -67,7 +71,12 @@ class BigQueryTools:
             str: Escaped string
         """
         # BigQuery string literal escape: handle single quotes, backslashes, newlines
-        escaped = value.replace("\\", "\\\\").replace("'", "''").replace("\n", " ").replace("\r", " ")
+        escaped = (
+            value.replace("\\", "\\\\")
+            .replace("'", "''")
+            .replace("\n", " ")
+            .replace("\r", " ")
+        )
         return escaped
 
     def execute_sql(self, query: str) -> dict:
@@ -106,7 +115,9 @@ class BigQueryTools:
         Returns:
             str: Search results in text format
         """
-        logger.info(f"IAM application history search started: project_id={project_id}, user_email={user_email}, role={role}, days_back={days_back}")
+        logger.info(
+            f"IAM application history search started: project_id={project_id}, user_email={user_email}, role={role}, days_back={days_back}"
+        )
 
         try:
             # Construct SQL Query
@@ -161,7 +172,9 @@ class BigQueryTools:
 
             result_lines = [f"Past Application History: {len(rows)} records"]
             for row in rows:
-                result_lines.append(f"\nApplication ID: {row.get('application_id', 'N/A')}")
+                result_lines.append(
+                    f"\nApplication ID: {row.get('application_id', 'N/A')}"
+                )
                 result_lines.append(f"  Project: {row.get('project_id', 'N/A')}")
                 result_lines.append(f"  Applicant: {row.get('user_email', 'N/A')}")
                 result_lines.append(f"  Role: {row.get('role', 'N/A')}")
@@ -172,7 +185,9 @@ class BigQueryTools:
                     result_lines.append(f"  Applied At: {row['requested_at']}")
 
             result = "\n".join(result_lines)
-            logger.info(f"IAM application history search completed: {len(rows)} records found")
+            logger.info(
+                f"IAM application history search completed: {len(rows)} records found"
+            )
             return result
 
         except Exception as e:
@@ -205,7 +220,9 @@ class BigQueryTools:
             application_id = str(uuid.uuid4())
             logger.info(f"Application ID automatically generated: {application_id}")
 
-        logger.info(f"IAM application record save started: application_id={application_id}, project_id={project_id}, user_email={user_email}, role={role}, status={status}")
+        logger.info(
+            f"IAM application record save started: application_id={application_id}, project_id={project_id}, user_email={user_email}, role={role}, status={status}"
+        )
 
         try:
             # Construct SQL Query
@@ -218,10 +235,8 @@ class BigQueryTools:
 
             query = (
                 f"INSERT INTO `{self.project_id}.{self.dataset_id}.{self.table_id}` "
-                f"(application_id, project_id, user_email, role, status, reason, requested_at, created_at, updated_at) "
-                f"VALUES ('{escaped_application_id}', '{escaped_project_id}', '{escaped_user_email}', "
-                f"'{escaped_role}', '{escaped_status}', '{escaped_reason}', "
-                f"CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP())"
+                "(application_id, project_id, user_email, role, status, reason, requested_at, created_at, updated_at) "
+                f"VALUES ('{escaped_application_id}', '{escaped_project_id}', '{escaped_user_email}', '{escaped_role}', '{escaped_status}', '{escaped_reason}', CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP())"
             )
 
             result = self.execute_sql(query)
