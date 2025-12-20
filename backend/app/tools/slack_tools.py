@@ -120,6 +120,30 @@ class SlackTools:
         )
         return webhook_url
 
+    def get_id_token(self, url: str) -> str:
+        """Get ID Token for Cloud Functions authentication
+
+        Attempts to retrieve ID token from the metadata server.
+        Only works when running on GCP (Cloud Run, Cloud Functions, Vertex AI, etc.).
+        """
+        metadata_server_url = f"http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience={url}"
+        headers = {"Metadata-Flavor": "Google"}
+        try:
+            logger.info(
+                f"Attempting to fetch ID token from metadata server for audience: {url}"
+            )
+            response = requests.get(metadata_server_url, headers=headers, timeout=5)
+            response.raise_for_status()
+            token = response.text.strip()
+            logger.info("Successfully fetched ID token from metadata server")
+            return token
+        except Exception as e:
+            logger.warning(
+                f"Failed to fetch ID token from metadata server: {e}. "
+                "This is expected if running locally. Proceeding without token."
+            )
+            return ""
+
     def send_slack_notification(
         self, channel: str, message: str, approval_id: Optional[str] = None
     ) -> str:
@@ -173,7 +197,15 @@ class SlackTools:
                 "secret_name": "ai_agent_notify_webhook",
             }
 
-            response = requests.post(self.webhook_url, json=payload, timeout=10)
+            headers = {}
+            # Fetch ID token for authentication
+            token = self.get_id_token(self.webhook_url)
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+
+            response = requests.post(
+                self.webhook_url, json=payload, headers=headers, timeout=10
+            )
             response.raise_for_status()
 
             result = {
