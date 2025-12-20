@@ -227,35 +227,36 @@ cd backend
 uv run adk web --reload_agents
 ```
 
-### 3. (Optional) Run Chat UI for Verification
+## 🧪 Local Evaluation Steps (Agent Evaluator)
 
-This step is optional. You can use this Chainlit UI to visually verify the agent's behavior and Memory Bank persistence.
+You can run evaluations locally using `google-adk[eval]`.
 
-Connect from the local Chat UI to the deployed Agent Engine.
+### 1. Setup
 
 ```bash
-cd frontend
-uv sync
+cd backend
+uv sync --extra eval
 ```
 
-**Environment Variable Settings:**
+### 2. Environment Variable Configuration
 
-| Variable Name | Required | Default Value | Description |
-| :--- | :--: | :--- | :--- |
-| `GOOGLE_CLOUD_PROJECT` | ✅ | - | GCP Project ID |
-| `GOOGLE_CLOUD_REGION` | - | `us-central1` | Region |
-| `AGENT_NAME` | ✅ | - | Resource name of the Agent Engine to connect to |
-
-*   Format of `AGENT_NAME`: `projects/<PROJECT_NUMBER>/locations/<REGION>/reasoningEngines/<AGENT_ID>`
-(Can be obtained from deployment logs or GCP Console)
+Create a `.env` file in the `backend` directory:
 
 ```bash
-export GOOGLE_CLOUD_PROJECT="your-project-id"
-export AGENT_NAME="projects/123456789012/locations/us-central1/reasoningEngines/12345678-1234-1234-1234-123456789012"
+GOOGLE_CLOUD_PROJECT="your-project-id"
+GOOGLE_CLOUD_LOCATION="us-central1"
+BQ_TABLE="application_history"
+BQ_LOG_DATASET="agent_logs"
+BQ_LOG_TABLE="iam_agent_sessions"
+SLACK_WEBHOOK_URL="https://hooks.slack.com/services/..."
+STAGING_BUCKET="gs://your-staging-bucket"
 ```
 
-**Start Application:**
+### 3. Run Evaluation
+
+Run the evaluation script to assess the agent's performance against the test dataset (`eval/iam.evalset.json`).
 
 ```bash
-chainlit run app.py --port 8080
+# Run evaluation using pytest
+uv run pytest eval/evaluation.py
 ```
