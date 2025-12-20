@@ -60,20 +60,20 @@ def deploy_agent(
     os.environ["STAGING_BUCKET"] = staging_bucket
 
     vertexai.init(project=project_id, location=region, staging_bucket=staging_bucket)
-    print(f"Vertex AI Initialized: project={project_id}, location={region}, staging_bucket={staging_bucket}")
+    logger.info(f"Vertex AI Initialized: project={project_id}, location={region}, staging_bucket={staging_bucket}")
 
     agent_module = importlib.import_module("app.agent")
 
-    print(f"Start deployment to Agent Engine: display_name={display_name}")
+    logger.info(f"Start deployment to Agent Engine: display_name={display_name}")
 
     current_dir = Path(__file__).parent
 
     extra_packages = [str(py_file.relative_to(current_dir)) for py_file in (current_dir / "app").rglob("*.py")]
-    print(f"Added {len(extra_packages)} files to extra_packages")
+    logger.info(f"Added {len(extra_packages)} files to extra_packages")
 
     with open(current_dir / "pyproject.toml", "rb") as f:
         requirements = tomllib.load(f)["project"]["dependencies"]
-    print(f"Loaded {len(requirements)} dependencies from pyproject.toml")
+    logger.info(f"Loaded {len(requirements)} dependencies from pyproject.toml")
 
     env_vars = {
         "GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY": "true",
@@ -84,7 +84,7 @@ def deploy_agent(
         "STAGING_BUCKET": staging_bucket,
     }
 
-    print("Setting tracing environment variables: GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY=true, OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true")
+    logger.info("Setting tracing environment variables: GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY=true, OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true")
 
     # Memory Bank configuration (TTL: 1 day)
     memory_bank_config = {"ttl_config": {"default_ttl": "86400s"}}
@@ -93,7 +93,7 @@ def deploy_agent(
     adk_app = AdkApp(agent=agent_module.root_agent, env_vars=env_vars)
 
     if service_account:
-        print(f"service_account={service_account} was provided but ReasoningEngine.create might not support it directly. Ignoring for now.")
+        logger.info(f"service_account={service_account} was provided but ReasoningEngine.create might not support it directly. Ignoring for now.")
 
     # Create ReasoningEngine
     # agent_framework: Set to google-adk, so use client.agent_engines.create preferably
@@ -114,13 +114,13 @@ def deploy_agent(
         if service_account:
             config["service_account"] = service_account
 
-        print("Using client.agent_engines.create to ensure agent_framework is set to google-adk")
+        logger.info("Using client.agent_engines.create to ensure agent_framework is set to google-adk")
         remote_agent = client.agent_engines.create(
             agent=adk_app,
             config=config,
         )
     except Exception as e:
-        print(f"client.agent_engines.create failed: {e}")
+        logger.error(f"client.agent_engines.create failed: {e}")
         raise e
 
     if hasattr(remote_agent, "api_resource") and hasattr(remote_agent.api_resource, "name"):
@@ -129,15 +129,15 @@ def deploy_agent(
         agent_engine_name = remote_agent.resource_name
     else:
         agent_engine_name = str(remote_agent)
-    print(f"✅ Deployment to Agent Engine completed: {agent_engine_name}")
+    logger.info(f"✅ Deployment to Agent Engine completed: {agent_engine_name}")
 
     return remote_agent
 
 
 if __name__ == "__main__":
-    print(f"DEBUG: sys.argv: {sys.argv}")
+    logger.info(f"DEBUG: sys.argv: {sys.argv}")
     if len(sys.argv) < 8:
-        print("Usage: python deploy.py <PROJECT_ID> <REGION> <DISPLAY_NAME> <SERVICE_ACCOUNT> <BIGQUERY_DATASET> <BIGQUERY_TABLE> <STAGING_BUCKET> <SLACK_WEBHOOK_URL>")
+        logger.info("Usage: python deploy.py <PROJECT_ID> <REGION> <DISPLAY_NAME> <SERVICE_ACCOUNT> <BIGQUERY_DATASET> <BIGQUERY_TABLE> <STAGING_BUCKET> <SLACK_WEBHOOK_URL>")
         sys.exit(1)
 
     project_id = sys.argv[1]
