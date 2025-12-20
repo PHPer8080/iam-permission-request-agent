@@ -110,6 +110,8 @@ You can deploy the entire system at once using `deploy.sh` in the repository roo
     echo -n "https://hooks.slack.com/services/..." | gcloud secrets create ai_agent_notify_webhook --data-file=-
     ```
 
+    > **Note**: The Ops Agent is configured to send notifications to the `#gcp-notify` channel by default. Please ensure this channel exists in your Slack workspace, or update the channel name in `backend/app/agents/ops_agent.py` to match your preferred channel.
+
 4.  **Set Application Default Credentials (ADC)**:
     ADC configuration is required for the Python SDK to access GCP resources.
     Execute the following command in the environment where deployment is performed to log in.
