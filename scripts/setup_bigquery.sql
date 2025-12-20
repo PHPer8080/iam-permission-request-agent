@@ -15,7 +15,7 @@
 -- BigQuery Table Creation SQL
 -- IAM Application History Table
 
-CREATE TABLE IF NOT EXISTS `agent_logs.application_history` (
+CREATE TABLE IF NOT EXISTS `BQ_DATASET.BQ_TABLE` (
   application_id STRING NOT NULL,
   project_id STRING NOT NULL,
   user_email STRING NOT NULL,

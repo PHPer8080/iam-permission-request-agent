@@ -108,9 +108,11 @@ fi
 
 # Create Table using SQL file
 echo "📊 Creating BigQuery Table: ${BIGQUERY_TABLE}..."
-# Replace dataset name in SQL with environment variable if needed, but for now using file directly
-# Note: The SQL file assumes dataset name is 'agent_logs'
-bq query --use_legacy_sql=false --project_id="${PROJECT_ID}" < "${SCRIPT_DIR}/scripts/setup_bigquery.sql"
+# Replace dataset and table names in SQL with environment variables
+sed -e "s/BQ_DATASET/${BIGQUERY_DATASET}/g" \
+    -e "s/BQ_TABLE/${BIGQUERY_TABLE}/g" \
+    "${SCRIPT_DIR}/scripts/setup_bigquery.sql" | \
+bq query --use_legacy_sql=false --project_id="${PROJECT_ID}"
 
 echo "✅ BigQuery setup completed!"
 
