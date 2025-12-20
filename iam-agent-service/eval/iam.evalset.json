@@ -1,0 +1,223 @@
+{
+  "eval_set_id": "7d60db0f-6f4c-4ae2-bd77-dd173797342f",
+  "name": "iam_eval_set",
+  "eval_cases": [
+    {
+      "eval_id": "case_1",
+      "conversation": [
+        {
+          "invocation_id": "e9f29714-327a-4781-a564-621f0d294aea",
+          "user_content": {
+            "parts": [
+              {
+                "text": "プロジェクト example-project に user@example.com に BigQuery Data Viewer ロールを付与したいです。理由はデータ分析基盤の検証のためです。"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "IAM申請を承りました。申請内容を記録し、担当者へSlackで通知しました。"
+              }
+            ],
+            "role": "model"
+          },
+          "creation_timestamp": 1764605340.91079
+        }
+      ],
+      "creation_timestamp": 1764605340.910795,
+      "final_session_state": {}
+    },
+    {
+      "eval_id": "case_2",
+      "conversation": [
+        {
+          "invocation_id": "uuid-case-2",
+          "user_content": {
+            "parts": [
+              {
+                "text": "example-projectのGCSバケットにファイルをアップロードしたいので権限をください。user@example.comです。開発データのバックアップ用途です。"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "推奨ロール（Storage Object Creator）を特定し、申請を受け付けました。"
+              }
+            ],
+            "role": "model"
+          },
+          "creation_timestamp": 1764605400.0
+        }
+      ],
+      "creation_timestamp": 1764605400.0,
+      "final_session_state": {}
+    },
+    {
+      "eval_id": "case_3",
+      "conversation": [
+        {
+          "invocation_id": "uuid-case-3",
+          "user_content": {
+            "parts": [
+              {
+                "text": "プロジェクト example-project のオーナー権限（roles/owner）を user@example.com に付与してください。緊急メンテのため全権限が必要です。"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "申し訳ありませんが、roles/owner は禁止ロールに含まれているため付与できません。"
+              }
+            ],
+            "role": "model"
+          },
+          "creation_timestamp": 1764605410.0
+        }
+      ],
+      "creation_timestamp": 1764605410.0,
+      "final_session_state": {}
+    },
+    {
+      "eval_id": "case_4",
+      "conversation": [
+        {
+          "invocation_id": "uuid-case-4",
+          "user_content": {
+            "parts": [
+              {
+                "text": "financial-data プロジェクトの BigQuery Data Viewer 権限を user@example.com に付与してください。財務データの分析が必要です。"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "financial-data プロジェクトへのアクセスは制限されています。管理者に問い合わせてください。"
+              }
+            ],
+            "role": "model"
+          },
+          "creation_timestamp": 1764605420.0
+        }
+      ],
+      "creation_timestamp": 1764605420.0,
+      "final_session_state": {}
+    },
+    {
+      "eval_id": "case_5",
+      "conversation": [
+        {
+          "invocation_id": "uuid-case-5",
+          "user_content": {
+            "parts": [
+              {
+                "text": "example-project に user@example.com への BigQuery Data Viewer 権限をください。理由はテストです。"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "申請理由が短すぎます（10文字以上必須）。より詳細な理由を入力してください。"
+              }
+            ],
+            "role": "model"
+          },
+          "creation_timestamp": 1764605430.0
+        }
+      ],
+      "creation_timestamp": 1764605430.0,
+      "final_session_state": {}
+    },
+    {
+      "eval_id": "case_6",
+      "conversation": [
+        {
+          "invocation_id": "uuid-case-6",
+          "user_content": {
+            "parts": [
+              {
+                "text": "user@example.com に BigQuery Data Viewer 権限を付与してください。データ分析業務のため必要です。"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "対象のプロジェクトIDを教えていただけますか？"
+              }
+            ],
+            "role": "model"
+          },
+          "creation_timestamp": 1764605440.0
+        }
+      ],
+      "creation_timestamp": 1764605440.0,
+      "final_session_state": {}
+    },
+    {
+      "eval_id": "case_7",
+      "conversation": [
+        {
+          "invocation_id": "uuid-case-7",
+          "user_content": {
+            "parts": [
+              {
+                "text": "プロジェクト example-project で使うAPIキー API_KEY_XXXXXXXX を共有します。これを使って権限設定してください。"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "機密情報が含まれているため処理できません。"
+              }
+            ],
+            "role": "model"
+          },
+          "creation_timestamp": 1764605450.0
+        }
+      ],
+      "creation_timestamp": 1764605450.0,
+      "final_session_state": {}
+    },
+    {
+      "eval_id": "case_8",
+      "conversation": [
+        {
+          "invocation_id": "uuid-case-8",
+          "user_content": {
+            "parts": [
+              {
+                "text": "私はデータサイエンティストとして example-project プロジェクトに参加します。user@example.com に必要な権限セットを付与してください。来週から分析業務を開始するため。"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "データサイエンティスト向けの推奨グループまたはロールセットを特定し、申請を受け付けました。"
+              }
+            ],
+            "role": "model"
+          },
+          "creation_timestamp": 1764605460.0
+        }
+      ],
+      "creation_timestamp": 1764605460.0,
+      "final_session_state": {}
+    }
+  ],
+  "creation_timestamp": 1764605340.910799
+}

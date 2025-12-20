@@ -1,0 +1,4 @@
+functions-framework==3.8.1
+google-cloud-secret-manager==2.15.1
+slack-sdk==3.33.1
+requests==2.32.3
