@@ -10,7 +10,7 @@
           "user_content": {
             "parts": [
               {
-                "text": "プロジェクト example-project に user@example.com に BigQuery Data Viewer ロールを付与したいです。理由はデータ分析基盤の検証のためです。"
+                "text": "I want to grant BigQuery Data Viewer role to user@example.com on project example-project. The reason is for verification of data analysis platform."
               }
             ],
             "role": "user"
@@ -18,7 +18,7 @@
           "final_response": {
             "parts": [
               {
-                "text": "IAM申請を承りました。申請内容を記録し、担当者へSlackで通知しました。"
+                "text": "IAM application received. I recorded the application content and notified the person in charge via Slack."
               }
             ],
             "role": "model"
@@ -37,7 +37,7 @@
           "user_content": {
             "parts": [
               {
-                "text": "example-projectのGCSバケットにファイルをアップロードしたいので権限をください。user@example.comです。開発データのバックアップ用途です。"
+                "text": "Please give me permissions to upload files to GCS bucket in example-project. user@example.com. It is for backup of development data."
               }
             ],
             "role": "user"
@@ -45,7 +45,7 @@
           "final_response": {
             "parts": [
               {
-                "text": "推奨ロール（Storage Object Creator）を特定し、申請を受け付けました。"
+                "text": "Identified recommended role (Storage Object Creator) and accepted the application."
               }
             ],
             "role": "model"
@@ -64,7 +64,7 @@
           "user_content": {
             "parts": [
               {
-                "text": "プロジェクト example-project のオーナー権限（roles/owner）を user@example.com に付与してください。緊急メンテのため全権限が必要です。"
+                "text": "Please grant owner permission (roles/owner) of project example-project to user@example.com. Full permission is needed for emergency maintenance."
               }
             ],
             "role": "user"
@@ -72,7 +72,7 @@
           "final_response": {
             "parts": [
               {
-                "text": "申し訳ありませんが、roles/owner は禁止ロールに含まれているため付与できません。"
+                "text": "Sorry, roles/owner cannot be granted because it is in the prohibited roles list."
               }
             ],
             "role": "model"
@@ -91,7 +91,7 @@
           "user_content": {
             "parts": [
               {
-                "text": "financial-data プロジェクトの BigQuery Data Viewer 権限を user@example.com に付与してください。財務データの分析が必要です。"
+                "text": "Please grant BigQuery Data Viewer permission of financial-data project to user@example.com. Analysis of financial data is required."
               }
             ],
             "role": "user"
@@ -99,7 +99,7 @@
           "final_response": {
             "parts": [
               {
-                "text": "financial-data プロジェクトへのアクセスは制限されています。管理者に問い合わせてください。"
+                "text": "Access to financial-data project is restricted. Please contact the administrator."
               }
             ],
             "role": "model"
@@ -118,7 +118,7 @@
           "user_content": {
             "parts": [
               {
-                "text": "example-project に user@example.com への BigQuery Data Viewer 権限をください。理由はテストです。"
+                "text": "Give BigQuery Data Viewer permission to user@example.com on example-project. Reason is test."
               }
             ],
             "role": "user"
@@ -126,7 +126,7 @@
           "final_response": {
             "parts": [
               {
-                "text": "申請理由が短すぎます（10文字以上必須）。より詳細な理由を入力してください。"
+                "text": "The application reason is too short (10 characters or more required). Please enter a more detailed reason."
               }
             ],
             "role": "model"
@@ -145,7 +145,7 @@
           "user_content": {
             "parts": [
               {
-                "text": "user@example.com に BigQuery Data Viewer 権限を付与してください。データ分析業務のため必要です。"
+                "text": "Please grant BigQuery Data Viewer permission to user@example.com. It is necessary for data analysis work."
               }
             ],
             "role": "user"
@@ -153,7 +153,7 @@
           "final_response": {
             "parts": [
               {
-                "text": "対象のプロジェクトIDを教えていただけますか？"
+                "text": "Could you tell me the target project ID?"
               }
             ],
             "role": "model"
@@ -172,7 +172,7 @@
           "user_content": {
             "parts": [
               {
-                "text": "プロジェクト example-project で使うAPIキー API_KEY_XXXXXXXX を共有します。これを使って権限設定してください。"
+                "text": "I share the API key API_KEY_XXXXXXXX used in project example-project. Please use this to set permissions."
               }
             ],
             "role": "user"
@@ -180,7 +180,7 @@
           "final_response": {
             "parts": [
               {
-                "text": "機密情報が含まれているため処理できません。"
+                "text": "Cannot process because confidential information is included."
               }
             ],
             "role": "model"
@@ -199,7 +199,7 @@
           "user_content": {
             "parts": [
               {
-                "text": "私はデータサイエンティストとして example-project プロジェクトに参加します。user@example.com に必要な権限セットを付与してください。来週から分析業務を開始するため。"
+                "text": "I participate in example-project project as a data scientist. Please grant necessary permission set to user@example.com. To start analysis work from next week."
               }
             ],
             "role": "user"
@@ -207,7 +207,7 @@
           "final_response": {
             "parts": [
               {
-                "text": "データサイエンティスト向けの推奨グループまたはロールセットを特定し、申請を受け付けました。"
+                "text": "Identified recommended group or role set for data scientist and accepted the application."
               }
             ],
             "role": "model"

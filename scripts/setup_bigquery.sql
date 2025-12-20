@@ -12,8 +12,8 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- BigQueryテーブル作成SQL
--- IAM申請履歴テーブル
+-- BigQuery Table Creation SQL
+-- IAM Application History Table
 
 CREATE TABLE IF NOT EXISTS `agent_logs.application_history` (
   application_id STRING NOT NULL,
@@ -31,5 +31,5 @@ CREATE TABLE IF NOT EXISTS `agent_logs.application_history` (
 PARTITION BY DATE(created_at)
 CLUSTER BY project_id, user_email
 OPTIONS (
-  description = "IAM申請履歴テーブル"
+  description = "IAM Application History Table"
 );

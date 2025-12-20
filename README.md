@@ -167,9 +167,9 @@ The script deploys in the following order:
 After deployment is complete, access the displayed Chat UI URL (Cloud Run Service URL) and enter the following prompt to check the operation.
 
 ```text
-email：test@sample.com
-GCP ProjectID：{Deployed Project ID}
-reasn：I want to view sales materials on GCS
+email: test@sample.com
+GCP ProjectID: {Deployed Project ID}
+reasn: I want to view sales materials on GCS
 ```
 
 ## 💻 Local Environment Setup Steps
