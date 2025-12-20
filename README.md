@@ -3,13 +3,19 @@
 AI agent system to automate and support the GCP IAM permission design and request process.
 It understands user intent, proposes permission designs based on the principle of least privilege, and automates recording of request history and Slack notifications.
 
+![IAM Agent Chat UI Example](docs/images/slack-example.png)
+
 ## 📖 Overview
 
 This system consists of the following three main components:
 
 1.  **IAM Agent Service (Backend)**: An AI agent running on Vertex AI Agent Engine. It handles core logic such as permission design, history search, and log recording.
-2.  **IAM Agent Chat UI (Frontend)**: A chat interface using Chainlit. Users interact with the agent from here. It runs on Cloud Run.
+2.  **IAM Agent Chat UI (Frontend)**: A simple chat interface using Chainlit designed to verify Memory Bank operations and agent interactions.
 3.  **Slack Webhook (Utility)**: A Cloud Functions service for notifying request results to Slack.
+
+## 🏗️ System Architecture
+
+![Agent Architecture](docs/images/agent-architecture.png)
 
 ### Key Features
 
@@ -218,7 +224,9 @@ cd backend
 uv run adk web --reload_agents
 ```
 
-### 3. Local Execution of IAM Agent Chat UI (Frontend)
+### 3. (Optional) Run Chat UI for Verification
+
+This step is optional. You can use this Chainlit UI to visually verify the agent's behavior and Memory Bank persistence.
 
 Connect from the local Chat UI to the deployed Agent Engine.
 
