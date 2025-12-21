@@ -60,7 +60,7 @@ class BigQueryTools:
             str: Escaped string
         """
         # BigQuery string literal escape: handle single quotes, backslashes, newlines
-        escaped = value.replace("\\", "\\\\").replace("'", "''").replace("\n", " ").replace("\r", " ")
+        escaped = value.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ").replace("\r", " ")
         return escaped
 
     def execute_sql(self, query: str, tool_context: Optional[ToolContext] = None) -> dict:
