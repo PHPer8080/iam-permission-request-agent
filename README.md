@@ -95,11 +95,19 @@ You can deploy the entire system at once using `deploy.sh` in the repository roo
     (Cloud Functions retrieves the URL from here)
 
     **[Steps to Get Webhook URL]**
-    1.  Access [Slack App Management](https://api.slack.com/apps) and select **Create New App** > **From scratch**.
-    2.  Enter App Name, select the Workspace to install, and click **Create App**.
-    3.  Select **Incoming Webhooks** from the left menu and turn **Activate Incoming Webhooks** to On.
-    4.  Click **Add New Webhook to Workspace**, select the notification channel, and allow it.
-    5.  Copy the generated Webhook URL.
+    1.  Create a notification channel (default: `#general`) in Slack.
+    2.  Access [Slack App Management](https://api.slack.com/apps) and select **Create New App** > **From scratch**.
+    3.  Enter App Name, select the Workspace to install, and click **Create App**.
+    4.  Select **OAuth & Permissions** from the left menu.
+    5.  Under **Scopes** > **Bot Token Scopes**, add the following scopes:
+        *   `channels:history`
+        *   `chat:write`
+        *   `incoming-webhook`
+    6.  Select **Incoming Webhooks** from the left menu and turn **Activate Incoming Webhooks** to On.
+    7.  Click **Add New Webhook**, select the notification channel created in step 1, and allow it.
+    8.  Copy the generated Webhook URL.
+    9.  Register the copied URL to Secret Manager using the following command.
+        *Replace `https://hooks.slack.com/services/...` with your actual Webhook URL.*
 
     ```bash
     # Enable Secret Manager API (Required before creating secrets)
@@ -109,7 +117,13 @@ You can deploy the entire system at once using `deploy.sh` in the repository roo
     echo -n "https://hooks.slack.com/services/..." | gcloud secrets create ai_agent_notify_webhook --data-file=-
     ```
 
-    > **Note**: The Ops Agent is configured to send notifications to the `#gcp-notify` channel by default. Please ensure this channel exists in your Slack workspace, or update the channel name in `backend/app/agents/ops_agent.py` to match your preferred channel.
+    10. **Important**: Invite the created App to the notification channel (`#general`).
+        *   Open the channel in Slack.
+        *   Type `/invite` in the message field.
+        *   Select **Add apps to this channel** from the menu.
+        *   Search for your App and click **Add**.
+
+    > **Note**: The Ops Agent is configured to send notifications to the `#general` channel by default. Please ensure this channel exists in your Slack workspace, or update the channel name in `backend/app/agents/ops_agent.py` to match your preferred channel.
 
 4.  **Set Application Default Credentials (ADC)**:
     ADC configuration is required for the Python SDK to access GCP resources.

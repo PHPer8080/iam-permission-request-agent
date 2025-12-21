@@ -68,7 +68,7 @@ def create_ops_agent(
 
         2. **Slack Notification (Execute after History Saving / Always Execute)**
            - After history saving is complete, **always** notify application content to person in charge using `send_slack_notification` tool.
-           - Channel: `#gcp-notify`
+           - Channel: `#general`
            - Include the following in notification content:
              * Applicant Information: user_email, project_id
              * Recommended Role: Result investigated by IAM Architect Agent
