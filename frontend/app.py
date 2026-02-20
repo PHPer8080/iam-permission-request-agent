@@ -38,9 +38,12 @@ vertexai.init(project=project_id, location=region)
 logger.info("Vertex AI initialization complete")
 
 remote_agent = None
+# Extract Agent Engine ID from resource name (e.g. "projects/.../reasoningEngines/123" -> "123")
+# This is used as app_name for Memory Bank (matches GOOGLE_CLOUD_AGENT_ENGINE_ID on server)
+agent_engine_id = agent_name.split("/")[-1] if agent_name and "/" in agent_name else agent_name
 if agent_name:
     remote_agent = agent_engines.get(agent_name)
-    logger.info(f"Agent Engine retrieval complete: {agent_name}")
+    logger.info(f"Agent Engine retrieval complete: {agent_name}, engine_id={agent_engine_id}")
 else:
     logger.warning("AGENT_NAME environment variable is not set.")
 
@@ -105,6 +108,10 @@ async def main(message: cl.Message):
                     await response_msg.stream_token(text)
 
         await response_msg.update()
+        await remote_agent.async_add_session_to_memory(
+            session={"user_id": user_id, "id": session_id, "app_name": agent_engine_id}
+        )
+        logger.info(f"Session saved to Memory Bank: session_id={session_id}")
     except Exception as e:
         logger.error(f"Agent communication error: {e}")
         await cl.Message(content=f"An error occurred: {str(e)}").send()

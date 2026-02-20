@@ -6,7 +6,10 @@ __pycache__
 .env
 .venv
 venv
+.claude
 .cursor
 .vscode
 .hadolint.yaml
 .pre-commit-config.yaml
+.adk
+CLAUDE.md
